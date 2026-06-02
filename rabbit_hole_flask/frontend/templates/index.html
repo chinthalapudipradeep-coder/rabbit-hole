@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rabbit Hole Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <!-- Animated background -->
+  <div class="bg-grid"></div>
+  <div class="particle-field" id="particleField"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">🐇</span>
+        <span class="logo-text">Rabbit Hole</span>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle">◀</button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-page="explore">
+        <span class="nav-icon">🔭</span>
+        <span class="nav-label">Explore</span>
+      </button>
+      <button class="nav-item" data-page="sessions">
+        <span class="nav-icon">🗺️</span>
+        <span class="nav-label">Sessions</span>
+      </button>
+      <button class="nav-item" data-page="topics">
+        <span class="nav-icon">📚</span>
+        <span class="nav-label">Topics</span>
+      </button>
+      <button class="nav-item" data-page="bookmarks">
+        <span class="nav-icon">🔖</span>
+        <span class="nav-label">Bookmarks</span>
+      </button>
+      <button class="nav-item" data-page="stats">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Stats</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="depth-indicator">
+        <span class="depth-label">Rabbit Depth</span>
+        <div class="depth-bar">
+          <div class="depth-fill" id="depthFill"></div>
+        </div>
+        <span class="depth-value" id="depthValue">0</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content" id="mainContent">
+
+    <!-- ── EXPLORE PAGE ── -->
+    <section class="page active" id="page-explore">
+      <div class="page-header">
+        <h1 class="page-title">
+          <span class="title-rabbit">🐇</span>
+          <em>Fall Down the</em> Rabbit Hole
+        </h1>
+        <p class="page-subtitle">Discover random, fascinating corners of the internet. Never lose track again.</p>
+      </div>
+
+      <!-- Search -->
+      <div class="search-container">
+        <div class="search-bar">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" class="search-input" placeholder="Type anything... black holes, ancient Rome, deep sea..." autocomplete="off" />
+          <button class="search-btn" id="searchBtn">Explore →</button>
+        </div>
+        <div class="search-results" id="searchResults"></div>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="action-row">
+        <button class="btn btn-primary" id="randomBtn">
+          🎲 Random Rabbit Hole
+        </button>
+        <button class="btn btn-secondary" id="newSessionBtn">
+          ＋ New Session
+        </button>
+      </div>
+
+      <!-- Topic Preview Card -->
+      <div class="topic-preview" id="topicPreview" style="display:none;">
+        <div class="preview-header">
+          <span class="preview-category" id="previewCategory"></span>
+          <button class="preview-close" id="previewClose">✕</button>
+        </div>
+        <h2 class="preview-title" id="previewTitle"></h2>
+        <p class="preview-desc" id="previewDesc"></p>
+        <div class="preview-tags" id="previewTags"></div>
+        <div class="rabbit-holes-section">
+          <h4>🐇 Rabbit Holes to Explore Next</h4>
+          <div class="rabbit-holes-list" id="rabbitHolesList"></div>
+        </div>
+        <div class="preview-actions">
+          <button class="btn btn-primary btn-sm" id="saveTopicBtn">💾 Save to Topics</button>
+          <button class="btn btn-secondary btn-sm" id="bookmarkTopicBtn">🔖 Bookmark</button>
+          <a class="btn btn-ghost btn-sm" id="wikiLinkBtn" href="#" target="_blank">📖 Read More</a>
+        </div>
+      </div>
+
+      <!-- Session selector (shown when saving) -->
+      <div class="modal-overlay" id="saveModal" style="display:none;">
+        <div class="modal">
+          <h3>Save Topic</h3>
+          <p>Choose a session or create a new one</p>
+          <select class="input-field" id="sessionSelect">
+            <option value="">-- No Session --</option>
+          </select>
+          <input type="number" class="input-field" id="depthInput" placeholder="Rabbit depth (1-10)" min="1" max="10" value="1"/>
+          <div class="modal-actions">
+            <button class="btn btn-primary" id="confirmSaveBtn">Save</button>
+            <button class="btn btn-ghost" id="cancelSaveBtn">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SESSIONS PAGE ── -->
+    <section class="page" id="page-sessions">
+      <div class="page-header">
+        <h1 class="page-title">🗺️ Exploration Sessions</h1>
+        <p class="page-subtitle">Track your rabbit hole journeys, organized by session.</p>
+        <button class="btn btn-primary" id="createSessionBtn">＋ Create Session</button>
+      </div>
+      <div class="sessions-grid" id="sessionsGrid">
+        <div class="loading-spinner">Loading sessions...</div>
+      </div>
+
+      <!-- Create Session Modal -->
+      <div class="modal-overlay" id="createSessionModal" style="display:none;">
+        <div class="modal">
+          <h3>New Exploration Session</h3>
+          <input type="text" class="input-field" id="sessionNameInput" placeholder="Session name (e.g. 'Space Mysteries Week')" />
+          <input type="text" class="input-field" id="sessionTopicInput" placeholder="Starting topic (optional)" />
+          <textarea class="input-field" id="sessionDescInput" placeholder="Notes about this session..." rows="3"></textarea>
+          <div class="modal-actions">
+            <button class="btn btn-primary" id="confirmCreateSessionBtn">Create</button>
+            <button class="btn btn-ghost" id="cancelCreateSessionBtn">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── TOPICS PAGE ── -->
+    <section class="page" id="page-topics">
+      <div class="page-header">
+        <h1 class="page-title">📚 Saved Topics</h1>
+        <p class="page-subtitle">All the fascinating things you've discovered.</p>
+        <div class="filter-row">
+          <select class="input-field input-sm" id="filterCategory">
+            <option value="">All Categories</option>
+          </select>
+          <select class="input-field input-sm" id="filterSession">
+            <option value="">All Sessions</option>
+          </select>
+        </div>
+      </div>
+      <div class="topics-grid" id="topicsGrid">
+        <div class="loading-spinner">Loading topics...</div>
+      </div>
+    </section>
+
+    <!-- ── BOOKMARKS PAGE ── -->
+    <section class="page" id="page-bookmarks">
+      <div class="page-header">
+        <h1 class="page-title">🔖 Bookmarks</h1>
+        <p class="page-subtitle">Quick links and saved references from your explorations.</p>
+        <button class="btn btn-primary" id="addBookmarkBtn">＋ Add Bookmark</button>
+      </div>
+      <div class="bookmarks-list" id="bookmarksList">
+        <div class="loading-spinner">Loading bookmarks...</div>
+      </div>
+
+      <!-- Add Bookmark Modal -->
+      <div class="modal-overlay" id="addBookmarkModal" style="display:none;">
+        <div class="modal">
+          <h3>Add Bookmark</h3>
+          <input type="text" class="input-field" id="bmTitleInput" placeholder="Title" />
+          <input type="url" class="input-field" id="bmUrlInput" placeholder="https://..." />
+          <textarea class="input-field" id="bmNotesInput" placeholder="Notes..." rows="2"></textarea>
+          <div class="modal-actions">
+            <button class="btn btn-primary" id="confirmAddBookmarkBtn">Save</button>
+            <button class="btn btn-ghost" id="cancelAddBookmarkBtn">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── STATS PAGE ── -->
+    <section class="page" id="page-stats">
+      <div class="page-header">
+        <h1 class="page-title">📊 Exploration Stats</h1>
+        <p class="page-subtitle">Visualize your journey through the rabbit holes.</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">📚</div>
+          <div class="stat-number" id="statTopics">0</div>
+          <div class="stat-label">Topics Discovered</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🗺️</div>
+          <div class="stat-number" id="statSessions">0</div>
+          <div class="stat-label">Sessions Completed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🔖</div>
+          <div class="stat-number" id="statBookmarks">0</div>
+          <div class="stat-label">Bookmarks Saved</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🐇</div>
+          <div class="stat-number" id="statDepth">0</div>
+          <div class="stat-label">Avg Rabbit Depth</div>
+        </div>
+      </div>
+      <div class="chart-section">
+        <h3>Topics by Category</h3>
+        <div class="bar-chart" id="categoryChart"></div>
+      </div>
+      <div class="chart-section">
+        <h3>Rabbit Depth Distribution</h3>
+        <div class="bar-chart" id="depthChart"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
